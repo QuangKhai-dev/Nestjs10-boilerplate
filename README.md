@@ -172,7 +172,7 @@ src/
    ```
 
 5. **Start the application**
-   ```bash
+```bash
    # Development
    npm run start:dev
 

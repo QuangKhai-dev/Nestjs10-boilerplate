@@ -10,6 +10,11 @@ import { DatabaseModule } from './database/database.module';
 import { RedisModule } from './redis/redis.module';
 import { HealthController } from './health/health.controller';
 import { THROTTLE_LIMITS } from './common/constants/throttle.constants';
+import { Request, Response } from 'express';
+
+interface RequestWithId extends Request {
+  id: string;
+}
 
 @Module({
   imports: [
@@ -25,7 +30,10 @@ import { THROTTLE_LIMITS } from './common/constants/throttle.constants';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         pinoHttp: {
-          level: configService.get<string>('NODE_ENV') === 'production' ? 'info' : 'debug',
+          level:
+            configService.get<string>('NODE_ENV') === 'production'
+              ? 'info'
+              : 'debug',
           transport:
             configService.get<string>('NODE_ENV') !== 'production'
               ? {
@@ -38,12 +46,12 @@ import { THROTTLE_LIMITS } from './common/constants/throttle.constants';
                 }
               : undefined,
           serializers: {
-            req: (req) => ({
-              id: req.id,
+            req: (req: RequestWithId) => ({
+              id: req.id, // Bây giờ đã an toàn
               method: req.method,
               url: req.url,
             }),
-            res: (res) => ({
+            res: (res: Response) => ({
               statusCode: res.statusCode,
             }),
           },
